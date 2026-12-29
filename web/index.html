@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codewalk · 逐行看代码怎么跑</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233b6ef5'/><path d='M12 11l-4 5 4 5M20 11l4 5-4 5' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>
+        </svg>
+      </span>
+      <span class="name">codewalk</span>
+      <span class="tag-local" title="只在本机运行，代码不会离开这台电脑">
+        <span class="dot"></span>本机
+      </span>
+    </div>
+
+    <div class="file-slot">
+      <span class="file-chip" id="fileChip" hidden>
+        <span class="lang" id="langBadge">py</span>
+        <span id="fileName">demo.py</span>
+        <button class="chip-x" id="btnCloseFile" title="关闭">×</button>
+      </span>
+    </div>
+
+    <div class="zoom-ctl" title="Ctrl + 滚轮也能缩放">
+      <button class="zoom-btn" id="btnZoomOut" title="缩小">A−</button>
+      <button class="zoom-val" id="btnZoomReset" title="点一下恢复 100%">100%</button>
+      <button class="zoom-btn" id="btnZoomIn" title="放大">A+</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn ghost icon-only" id="btnExport" title="导出成单文件 HTML（能离线单步看）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>
+      </button>
+      <button class="btn ghost icon-only" id="btnFiles" title="我的代码（本机保存的多段代码）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </button>
+      <button class="btn ghost icon-only" id="btnShare" title="复制分享链接（打开就是这段代码）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+      </button>
+      <button class="btn ghost icon-only" id="btnFull" title="全屏">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="btn ghost" id="btnEdit" hidden title="回到编辑器改代码">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        编辑
+      </button>
+      <button class="btn ghost" id="btnOpen" title="拖入或选择文件">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        打开文件
+      </button>
+      <button class="btn ghost icon-only" id="btnMods" title="Python 模块速查（每个模块里有哪些函数）">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v18H5.5A1.5 1.5 0 0 1 4 19.5z"/><path d="M9 3v18"/><path d="M12.5 8h3.5M12.5 12h3.5"/></svg>
+      </button>
+      <button class="btn ghost icon-only" id="btnCoin" title="抛硬币选语言">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M9.5 10.2h4a1.8 1.8 0 0 1 0 3.6h-3a1.8 1.8 0 0 0 0 3.6h4"/></svg>
+      </button>
+      <button class="btn ghost icon-only" id="btnSettings" title="接口设置">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button class="btn ghost icon-only" id="btnTheme" title="切换深色 / 浅色">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主体 -->
+  <main class="workspace" id="workspace" hidden>
+
+    <section class="editor-pane">
+      <div class="pane-head">
+        <span class="pane-title">代码</span>
+        <span class="pane-hint" id="codeHint">点行号在多次执行间轮换</span>
+        <span class="spacer"></span>
+        <span class="mini-stat" id="runStat"></span>
+      </div>
+
+      <!-- 原地编辑：不用回首页 -->
+      <div class="ws-edit" id="wsEdit" hidden>
+        <div class="ws-edit-bar">
+          <span class="ws-edit-title">改完直接运行</span>
+          <span class="ws-lang" id="wsLang">
+            <button data-wslang="python">Python</button>
+            <button data-wslang="c">C</button>
+          </span>
+          <button class="mini-btn" id="wsStdinToggle" title="程序要的输入">程序输入</button>
+          <span class="spacer"></span>
+          <button class="btn ghost small" id="btnWsCancel">取消</button>
+          <button class="btn primary small" id="btnWsRun">重新运行</button>
+        </div>
+        <textarea id="wsStdin" rows="2" spellcheck="false" hidden
+          placeholder="一行对应一次 input / scanf；留空就边跑边问"></textarea>
+        <textarea id="wsCode" spellcheck="false" placeholder="在这里改代码"></textarea>
+      </div>
+
+      <div class="code-scroll" id="codeScroll"><div class="code" id="code"></div></div>
+      <div class="narrate-bar" id="narrateBar" hidden>
+        <span class="nb-tag">解说</span>
+        <span class="nb-text" id="nbText"></span>
+      </div>
+    </section>
+
+    <div class="splitter" id="splitter" title="拖动调整宽度，双击恢复默认"></div>
+
+    <aside class="inspector" id="inspector">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-tab="vars">变量</button>
+        <button class="tab" data-tab="smart">智能</button>
+        <button class="tab" data-tab="optimize">优化</button>
+        <button class="tab" data-tab="stack">调用栈</button>
+        <button class="tab" data-tab="memory">内存</button>
+        <button class="tab" data-tab="out">输出</button>
+        <button class="tab" data-tab="blocks">分段</button>
+        <span class="tabs-spacer"></span>
+        <button class="tab-split" id="btnSplit" title="变量和输出一起看（上下两块）">上下分屏</button>
+      </div>
+
+      <div class="tab-body on" id="paneVars">
+        <!-- 程序跑到要输入的地方时，输入框就长在这一栏里 -->
+        <div class="inline-input" id="inlineInput" hidden>
+          <div class="inline-head">
+            <span class="inline-title">程序在等输入</span>
+            <span class="inline-meta" id="inlineMeta"></span>
+          </div>
+          <div class="inline-prompt" id="inlinePrompt"></div>
+          <div class="inline-row">
+            <input id="inlineAnswer" type="text" autocomplete="off" placeholder="输入这一行，回车确认">
+            <button class="btn primary small" id="btnInlineOk">确定</button>
+          </div>
+          <div class="inline-reuse" id="inlineReuse" hidden>
+            <button class="btn small" id="btnInlineReuse">沿用上次</button>
+            <span class="inline-reuse-tip" id="inlineReuseTip">或者在上面的框里输入新的数字</span>
+          </div>
+        </div>
+
+        <div class="vars-toolbar">
+          <span class="muted">值有变化的行会高亮</span>
+          <label class="mini-check" title="把列表、二维表、链表画出来">
+            <input type="checkbox" id="vizToggle" checked>
+            图形
+          </label>
+        </div>
+        <div class="vars" id="vars"></div>
+      </div>
+
+      <div class="tab-body" id="paneSmart">
+        <div class="smart">
+          <div class="card" id="intentCard">
+            <div class="card-title">在做什么</div>
+            <div class="card-body" id="intentBody"></div>
+          </div>
+
+          <div class="card" id="nextCard">
+            <div class="card-title">下一步</div>
+            <div class="card-body" id="nextBody"></div>
+          </div>
+
+          <div class="card ai-card" id="aiCard">
+            <div class="card-title">
+              外部 AI
+              <span class="ai-state" id="aiState">未接入</span>
+            </div>
+            <div class="card-body">
+              <p class="muted" id="aiHint">把当前这一步的上下文整理成问题，交给豆包或接口去想。</p>
+
+              <div class="ai-actions">
+                <button class="btn small" id="btnAskDoubao">复制问题并唤出豆包</button>
+                <button class="btn small" id="btnAskApi" hidden>用接口回答</button>
+                <button class="btn small ghost" id="btnCopyQuestion">只复制</button>
+              </div>
+
+              <div class="ai-result" id="aiResult" hidden></div>
+
+              <div class="paste-block" id="pasteBlock">
+                <label class="paste-label" for="aiPaste">豆包的回答贴回这里</label>
+                <textarea id="aiPaste" rows="4" placeholder="在豆包里 Ctrl+V → 回车，等它答完，把回答复制过来粘在这里"></textarea>
+                <button class="btn small" id="btnUsePaste" disabled>用这段回答</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card err-card" id="errCard" hidden>
+            <div class="card-title">错误</div>
+            <div class="card-body" id="errBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-body" id="paneOptimize">
+        <div class="opt-intro" id="optIntro">
+          <p class="muted">检查复杂度、内存占用和可读性，给出具体改法。只有点按钮时才会分析。</p>
+          <button class="btn primary small" id="btnAnalyze">分析这段代码</button>
+        </div>
+
+        <div class="opt-summary" id="optSummary" hidden></div>
+        <div class="opt-list" id="optList"></div>
+
+        <div class="opt-ai" id="optAiBox" hidden>
+          <button class="btn small" id="btnOptAi">让 AI 深入分析</button>
+          <span class="muted" id="optAiHint"></span>
+          <div class="ai-result" id="optAiResult" hidden></div>
+        </div>
+      </div>
+
+      <div class="tab-body" id="paneStack"><div class="stack" id="stack"></div></div>
+
+      <div class="tab-body" id="paneMemory"><div class="memory" id="memory"></div></div>
+
+      <div class="hsplit" id="hSplit" hidden title="拖动调整上面的变量栏和下面的输出栏各占多高"></div>
+
+      <div class="tab-body" id="paneOut">
+        <div class="guess-result" id="guessResult" hidden></div>
+        <div class="run-diff" id="runDiff" hidden></div>
+        <pre id="output"></pre>
+      </div>
+
+      <div class="tab-body" id="paneBlocks"><div class="blocks" id="blocks"></div></div>
+    </aside>
+  </main>
+
+  <!-- 底部播放条 -->
+  <div class="findbar" id="findBar" hidden>
+    <input id="findInput" type="text" spellcheck="false" placeholder="跳到某一步：xs 9 / i == 2 / 输出 100">
+    <button class="btn small primary" id="btnFindGo">跳转</button>
+    <button class="btn small ghost" id="btnFindClose">关闭</button>
+  </div>
+
+  <footer class="transport" id="transport" hidden>
+    <div class="ctl">
+      <button class="tbtn" id="btnFirst" title="第一步 (Home)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 5h2v14H6zM10 12l9-6v12z"/></svg>
+      </button>
+      <button class="tbtn" id="btnPrev" title="上一步 (←)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M15 5v14L6 12z"/></svg>
+      </button>
+      <button class="tbtn play" id="btnPlay" title="播放 / 暂停 (空格)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="tbtn" id="btnNext" title="下一步 (→)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9 5v14l9-7z"/></svg>
+      </button>
+      <button class="tbtn" id="btnNarrate" title="让本地模型逐步解说 (N)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8"/><path d="M8 12h5"/></svg>
+      </button>
+      <button class="tbtn" id="btnFind" title="搜索跳转 (Ctrl+F)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+      </button>
+      <button class="tbtn" id="btnLast" title="最后一步 (End)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18 5h-2v14h2zM14 12L5 6v12z"/></svg>
+      </button>
+    </div>
+
+    <div class="seek-wrap">
+      <input type="range" id="seek" min="0" max="0" value="0" step="1" aria-label="进度">
+    </div>
+
+    <div class="readout" id="readout">—</div>
+
+    <div class="speed" role="group" aria-label="播放速度">
+      <button data-speed="700">慢</button>
+      <button data-speed="260" class="on">中</button>
+      <button data-speed="90">快</button>
+    </div>
+
+    <div class="keys">
+      <kbd>←</kbd><kbd>→</kbd><span>单步</span>
+      <kbd>↑</kbd><kbd>↓</kbd><span>跨段</span>
+    </div>
+  </footer>
+</div>
+
+<!-- 抛硬币小工具 -->
+<div class="coin-pop" id="coinPop" hidden>
+  <div class="coin-head">
+    <span>抛硬币选语言</span>
+    <button class="chip-x" id="btnCoinClose" title="关闭">×</button>
+  </div>
+
+  <div class="coin-stage">
+    <div class="coin-spark" id="coinSpark" aria-hidden="true"></div>
+    <div class="coin" id="coinFace"><span id="coinText">?</span></div>
+  </div>
+
+  <div class="coin-odds">
+    <div class="odds-line"><span class="odds-name py">Python</span><span class="odds-val" id="oddsPy">50%</span></div>
+    <div class="odds-line"><span class="odds-name c">C</span><span class="odds-val" id="oddsC">50%</span></div>
+    <div class="odds-line" id="edgeLine" hidden><span class="odds-name edge">立了</span><span class="odds-val" id="oddsEdge">0%</span></div>
+    <div class="odds-bar">
+      <div class="odds-fill py" id="barPy" style="width:50%"></div>
+      <div class="odds-fill c" id="barC" style="width:50%"></div>
+      <div class="odds-fill edge" id="barEdge" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="coin-note" id="coinNote">看起来是一枚公平的硬币：50 : 50。</div>
+
+  <div class="coin-actions">
+    <button class="btn primary" id="btnFlip">抛一下</button>
+    <button class="btn ghost" id="btnCoinReset" title="回到 50 / 50">重置</button>
+  </div>
+
+  <div class="coin-result" id="coinResult" hidden></div>
+</div>
+
+<!-- 空状态：在线编辑器 -->
+<div class="home" id="welcome">
+  <div class="home-inner">
+    <div class="home-head">
+      <div class="hero-mark">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>
+        </svg>
+      </div>
+      <div class="home-title">
+        <h1>写点代码，或者把文件拖进来</h1>
+        <p class="sub">逐行回放：每一刻的变量、调用栈、输出，出错直接说原因</p>
+      </div>
+    </div>
+
+    <div class="editor-card">
+      <div class="editor-bar">
+        <div class="seg" id="langSeg">
+          <button data-lang="python" class="on">Python</button>
+          <button data-lang="c">C</button>
+        </div>
+        <select id="templateSel" class="tpl" title="载入一个示例">
+          <option value="">示例…</option>
+          <option value="bubble">冒泡排序（Python）</option>
+          <option value="klass">类与别名（Python）</option>
+          <option value="sum">数组求和（C）</option>
+          <option value="imports">导入模块与长列表（Python）</option>
+          <option value="error">会出错的代码</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="btnClearCode">清空</button>
+        <button class="btn ghost" id="btnCheckCode" title="检查复杂度与可优化点">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+          优化检查
+        </button>
+        <button class="btn ghost" id="btnGuess" title="先猜输出，跑完对答案">
+          猜输出
+        </button>
+        <button class="btn primary" id="btnRunCode">
+          运行 <kbd>Ctrl</kbd><kbd>↵</kbd>
+        </button>
+      </div>
+
+      <div class="editor-main">
+        <pre class="gutter" id="gutter"></pre>
+        <div class="editor-wrap">
+          <pre class="editor-hl" id="editorHl" aria-hidden="true"></pre>
+          <textarea id="codeInput" spellcheck="false" wrap="off"
+            placeholder="# 在这里写 Python，或切到 C 写 C 代码&#10;# 写完按 Ctrl + Enter 运行"></textarea>
+        </div>
+      </div>
+
+      <div class="editor-stdin">
+        <button class="stdin-toggle" id="stdinToggle" type="button">
+          <span class="stdin-label">程序输入</span>
+          <span class="stdin-count" id="stdinCount">未填写（程序要是用 input / scanf 就需要它）</span>
+          <span class="stdin-caret">▾</span>
+        </button>
+        <textarea id="stdinInput" rows="3" spellcheck="false" hidden
+          placeholder="一行对应一次 input / scanf，例如：小明"></textarea>
+      </div>
+
+      <div class="editor-bar foot">
+        <span class="muted">也可以把 .py / .c 文件直接拖进窗口</span>
+        <span class="spacer"></span>
+        <button class="link" id="btnPick">选择文件</button>
+        <input type="file" id="fileInput" accept=".py,.c,.txt" hidden>
+      </div>
+    </div>
+
+    <p class="foot-note">全部在本机运行 · 只监听 127.0.0.1 · 代码不会上传</p>
+  </div>
+</div>
+
+<!-- 拖拽提示 -->
+<div class="drop-veil" id="dropVeil">
+  <div class="veil-inner">
+    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    <strong>松开，开始追踪</strong>
+  </div>
+</div>
+
+<!-- 忙 -->
+<div class="busy" id="busy"><div class="spinner"></div><span id="busyText">正在运行…</span></div>
+
+<!-- 猜输出 -->
+<div class="modal" id="guessModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>先猜猜输出</h2>
+      <button class="chip-x" id="btnGuessClose" title="关闭">×</button>
+    </div>
+    <p class="modal-sub">不看也没关系，跑完自动对答案</p>
+    <textarea id="guessText" rows="4" spellcheck="false" placeholder="你觉得它会打印出什么？"></textarea>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btnGuessSkip">跳过，直接跑</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="btnGuessRun">运行并对答案</button>
+    </div>
+  </div>
+</div>
+
+<!-- 我的代码 -->
+<div class="modal" id="filesModal">
+  <div class="modal-card files-card">
+    <div class="modal-head">
+      <h2>我的代码</h2>
+      <button class="chip-x" id="btnFilesClose" title="关闭">×</button>
+    </div>
+    <p class="modal-sub">都存在这台电脑上，点一下就能打开</p>
+    <div class="files-list" id="filesList"></div>
+    <div class="files-new" id="filesNew" hidden>
+      <input id="newFileName" type="text" spellcheck="false" placeholder="新文件名，例如 demo.py">
+      <button class="btn primary small" id="btnNewOk">创建</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btnFileNew">新建一份</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="btnFileSaveAs">把当前代码存起来</button>
+    </div>
+  </div>
+</div>
+
+<!-- Python 模块速查 -->
+<div class="modal" id="modModal">
+  <div class="modal-card mod-card">
+    <div class="modal-head">
+      <h2>Python 模块速查</h2>
+      <span class="mod-count" id="modCount"></span>
+      <button class="btn ghost icon-only" id="btnModClose" title="关闭">×</button>
+    </div>
+    <p class="modal-sub">
+      左边挑模块，右边看它由哪几块组成、里面有哪些函数。中文也能搜：<b>随机</b>、<b>开根号</b>、<b>读文件</b>、<b>星期几</b>。
+    </p>
+
+    <div class="mod-search">
+      <input id="modSearch" type="text" spellcheck="false" autocomplete="off" placeholder="搜模块名，或者直接说你想要它干什么…">
+      <button class="btn ghost small" id="btnModClear" hidden>清空</button>
+    </div>
+
+    <div class="mod-body">
+      <nav class="mod-list" id="modList"></nav>
+      <section class="mod-detail" id="modDetail"></section>
+    </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>接口设置</h2>
+      <button class="btn ghost icon-only" id="btnCloseModal">×</button>
+    </div>
+    <p class="modal-sub">
+      填一个 OpenAI 兼容的接口，错误解释和下一步预测会由模型补充。留空则全部使用本地规则。
+      密钥只保存在本机的 <code>codewalk/settings.json</code>。
+    </p>
+
+    <label class="field">
+      <span>接口地址</span>
+      <input id="inBase" type="text" placeholder="https://api.deepseek.com/v1" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>模型名</span>
+      <input id="inModel" type="text" placeholder="deepseek-chat" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>API Key</span>
+      <input id="inKey" type="password" placeholder="sk-...（可留空）" autocomplete="off">
+    </label>
+
+    <div class="modal-actions">
+      <button class="btn ghost" id="btnOllama" title="用本机免费模型">检测本地模型</button>
+      <button class="btn ghost" id="btnTest">测试连接</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="btnSave">保存</button>
+    </div>
+    <div class="modal-msg" id="modalMsg"></div>
+  </div>
+</div>
+
+<!-- 提示条 -->
+<div class="toast" id="toast"></div>
+
+<script src="/highlight.js"></script>
+<script src="/modules.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

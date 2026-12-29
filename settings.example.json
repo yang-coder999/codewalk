@@ -1,0 +1,5 @@
+{
+  "base_url": "http://127.0.0.1:11434/v1",
+  "api_key": "",
+  "model": "你的模型名（Ollama 默认可填 qwen2.5-coder:7b）"
+}

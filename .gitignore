@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 本机配置与快捷方式
+settings.json
+*.lnk
+*.cmd.bak
+
+# 运行产物
+runs/
+*.log
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
